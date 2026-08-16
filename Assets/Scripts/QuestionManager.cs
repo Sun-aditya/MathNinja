@@ -1,8 +1,20 @@
 using UnityEngine;
+using TMPro;
+using UnityEngine.SceneManagement;
 
 public class QuestionManager : MonoBehaviour
 {
     public GameObject fallingNumberPrefab;
+
+    public TextMeshProUGUI questionText;
+    public TextMeshProUGUI scoreText;
+    public TextMeshProUGUI livesText;
+
+    public GameObject winPanel;
+    public TextMeshProUGUI winScoreText;
+
+    public GameObject losePanel;
+    public TextMeshProUGUI loseScoreText;
 
     private int correctAnswer;
     public int score = 0;
@@ -12,6 +24,7 @@ public class QuestionManager : MonoBehaviour
 
     void Start()
     {
+        UpdateHUD();
         SpawnQuestion();
     }
 
@@ -21,7 +34,7 @@ public class QuestionManager : MonoBehaviour
         int b = Random.Range(1, 10);
         correctAnswer = a + b;
 
-        Debug.Log("Q" + (questionIndex + 1) + ": " + a + " + " + b + " = ?");
+        questionText.text = a + " + " + b + " = ?";
 
         int[] values = new int[4];
         values[0] = correctAnswer;
@@ -62,30 +75,51 @@ public class QuestionManager : MonoBehaviour
         if (wasCorrect)
         {
             score += 10;
-            Debug.Log("Correct! Score: " + score);
-            questionIndex++;
-
-            if (questionIndex >= totalQuestions)
-            {
-                Debug.Log("LEVEL COMPLETE! Final score: " + score);
-            }
-            else
-            {
-                ClearRemainingNumbers();
-                SpawnQuestion();
-            }
         }
         else
         {
             lives--;
-            Debug.Log("Wrong! Lives left: " + lives);
-
-            if (lives <= 0)
-            {
-                ClearRemainingNumbers();
-                Debug.Log("GAME OVER. Final score: " + score);
-            }
         }
+
+        UpdateHUD();
+
+        if (lives <= 0)
+        {
+            ClearRemainingNumbers();
+            ShowLosePanel();
+            return;
+        }
+
+        questionIndex++;
+
+        if (questionIndex >= totalQuestions)
+        {
+            ClearRemainingNumbers();
+            ShowWinPanel();
+        }
+        else
+        {
+            ClearRemainingNumbers();
+            SpawnQuestion();
+        }
+    }
+
+    void ShowWinPanel()
+    {
+        winPanel.SetActive(true);
+        winScoreText.text = "Score: " + score;
+    }
+
+    void ShowLosePanel()
+    {
+        losePanel.SetActive(true);
+        loseScoreText.text = "Score: " + score;
+    }
+
+    void UpdateHUD()
+    {
+        scoreText.text = "Score : " + score;
+        livesText.text = "Lives : " + lives;
     }
 
     void ClearRemainingNumbers()
@@ -95,5 +129,31 @@ public class QuestionManager : MonoBehaviour
         {
             Destroy(fn.gameObject);
         }
+    }
+
+    // ---- Button callbacks ----
+
+    public void OnPlayAgainPressed()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void OnRestartPressed()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void OnRevivePressed()
+    {
+        losePanel.SetActive(false);
+        lives = 1;
+        UpdateHUD();
+        SpawnQuestion();
+    }
+
+    public void OnDoubleScorePressed()
+    {
+        score *= 2;
+        winScoreText.text = "Score: " + score;
     }
 }
