@@ -20,15 +20,8 @@ public class FallingNumber : MonoBehaviour
     }
 
     public void Slice()
-{
-    if (isCorrect)
     {
-        Debug.Log("Correct! Sliced: " + value);
+        FindObjectOfType<QuestionManager>().OnNumberSliced(isCorrect);
+        Destroy(gameObject);
     }
-    else
-    {
-        Debug.Log("Wrong! Sliced: " + value);
-    }
-    Destroy(gameObject);
-}
 }
